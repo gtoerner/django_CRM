@@ -1,0 +1,86 @@
+{% extends 'crm/base.html' %}
+
+{% block title %}{{ contact.first_name }} {{ contact.last_name }} - Gera Gear CRM{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h3>{{ contact.first_name }} {{ contact.last_name }}</h3>
+                <div>
+                    <a href="{% url 'contact_update' contact.pk %}" class="btn btn-warning">Edit</a>
+                    <a href="{% url 'contact_delete' contact.pk %}" class="btn btn-danger">Delete</a>
+                </div>
+            </div>
+            <div class="card-body">
+                <p><strong>Email:</strong> {{ contact.email|default:"Not provided" }}</p>
+                <p><strong>Phone:</strong> {{ contact.phone|default:"Not provided" }}</p>
+                <p><strong>Company:</strong> {{ contact.company|default:"Not provided" }}</p>
+                <p><strong>Created By:</strong> {{ contact.user.get_username|default:"Unknown" }}</p>
+                <p><strong>Created:</strong> {{ contact.created_at|date:"F d, Y" }}</p>
+                <p><strong>Last Updated:</strong> {{ contact.updated_at|date:"F d, Y" }}</p>
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h4 class="mb-0">Sales Opportunities</h4>
+                <a class="btn btn-sm btn-primary" href="{% url 'opportunity_create' %}?contact={{ contact.pk }}">Add Opportunity</a>
+            </div>
+            <div class="card-body">
+                {% for opportunity in contact.opportunities.all %}
+                    <div class="d-flex justify-content-between align-items-center border-bottom py-2">
+                        <div>
+                            <a href="{% url 'opportunity_update' opportunity.pk %}"><strong>{{ opportunity.name }}</strong></a>
+                            <div class="small text-muted">{{ opportunity.get_stage_display }}{% if opportunity.estimated_value %} · ${{ opportunity.estimated_value|floatformat:2 }}{% endif %}</div>
+                        </div>
+                        {% if opportunity.next_follow_up_date %}<small class="text-muted">Follow up: {{ opportunity.next_follow_up_date|date:"M j, Y" }}</small>{% endif %}
+                    </div>
+                {% empty %}
+                    <p class="text-muted mb-0">No sales opportunities for this contact yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h4>Notes</h4>
+            </div>
+            <div class="card-body">
+                <form method="post" class="mb-4">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label">Add New Note</label>
+                        {{ form.content }}
+                    </div>
+                    <button type="submit" class="btn btn-primary">Add Note</button>
+                </form>
+
+                {% if notes %}
+                    {% for note in notes %}
+                    <div class="card mb-3">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <small class="text-muted">{{ note.created_at|date:"F d, Y g:i A" }}</small>
+                                <form method="post" action="{% url 'note_delete' note.pk %}" style="display: inline;">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure?')">Delete</button>
+                                </form>
+                            </div>
+                            <p class="mt-2">{{ note.content }}</p>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted">No notes yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <a href="{% url 'contact_list' %}" class="btn btn-secondary w-100">Back to Contacts</a>
+    </div>
+</div>
+{% endblock %}

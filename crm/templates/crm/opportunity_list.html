@@ -1,0 +1,40 @@
+{% extends 'crm/base.html' %}
+{% block title %}Sales Pipeline - Gera Gear CRM{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div><h2 class="mb-1">Sales Pipeline</h2><div class="text-muted small">{{ page_obj.paginator.count }} opportunity{{ page_obj.paginator.count|pluralize }}</div></div>
+    <a href="{% url 'opportunity_create' %}" class="btn btn-primary">Add Opportunity</a>
+</div>
+<div class="row g-3 mb-4">
+    <div class="col-md-4"><div class="card card-body h-100"><div class="text-muted small">Open pipeline value</div><div class="fs-4 fw-bold">${{ open_pipeline_value|floatformat:2 }}</div><div class="small text-muted">Excludes won and lost opportunities</div></div></div>
+    <div class="col-md-8"><div class="card card-body h-100"><div class="d-flex flex-wrap gap-3">
+        {% for stage_item in stage_summary %}<div><div class="text-muted small">{{ stage_item.label }}</div><div class="fs-5 fw-semibold">{{ stage_item.count }}</div></div>{% endfor %}
+    </div></div></div>
+</div>
+<form method="get" class="card card-body mb-4">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-6"><label class="form-label" for="pipeline-q">Search pipeline</label><input id="pipeline-q" class="form-control" type="search" name="q" value="{{ search_term }}" placeholder="Opportunity, customer, or company"></div>
+        <div class="col-md-4"><label class="form-label" for="pipeline-stage">Stage</label><select id="pipeline-stage" class="form-select" name="stage"><option value="">All stages</option>{% for key,label in stage_choices %}<option value="{{ key }}" {% if stage == key %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+        <div class="col-md-2 d-grid"><button class="btn btn-primary" type="submit">Filter</button></div>
+    </div>
+    {% if search_term or stage %}<div class="small mt-2"><a href="{% url 'opportunity_list' %}">Clear filters</a></div>{% endif %}
+</form>
+{% if opportunities %}
+<div class="table-responsive"><table class="table table-striped table-hover align-middle">
+<thead><tr><th>Opportunity</th><th>Customer / Company</th><th>Stage</th><th>Est. Value</th><th>Next Follow-up</th><th>Created By</th><th></th></tr></thead>
+<tbody>{% for item in opportunities %}<tr>
+<td><a href="{% url 'opportunity_update' item.pk %}"><strong>{{ item.name }}</strong></a></td>
+<td><a href="{% url 'contact_detail' item.contact.pk %}">{{ item.contact.first_name }} {{ item.contact.last_name }}</a>{% if item.contact.company %}<div class="small text-muted">{{ item.contact.company }}</div>{% endif %}</td>
+<td><span class="badge bg-secondary">{{ item.get_stage_display }}</span></td>
+<td>{% if item.estimated_value %}${{ item.estimated_value|floatformat:2 }}{% else %}-{% endif %}</td>
+<td>{% if item.next_follow_up_date %}{{ item.next_follow_up_date|date:"M j, Y" }}{% else %}-{% endif %}</td>
+<td>{{ item.created_by.username|default:"Unknown" }}</td>
+<td><a class="btn btn-sm btn-outline-primary" href="{% url 'opportunity_update' item.pk %}">Edit</a></td>
+</tr>{% endfor %}</tbody></table></div>
+{% if page_obj.paginator.num_pages > 1 %}<nav aria-label="Pipeline pages"><ul class="pagination justify-content-center">
+{% if page_obj.has_previous %}<li class="page-item"><a class="page-link" href="?{% if query_string %}{{ query_string }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">Previous</a></li>{% endif %}
+<li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+{% if page_obj.has_next %}<li class="page-item"><a class="page-link" href="?{% if query_string %}{{ query_string }}&amp;{% endif %}page={{ page_obj.next_page_number }}">Next</a></li>{% endif %}
+</ul></nav>{% endif %}
+{% else %}<div class="alert alert-info">No opportunities match your filters. <a href="{% url 'opportunity_create' %}">Add an opportunity</a>.</div>{% endif %}
+{% endblock %}

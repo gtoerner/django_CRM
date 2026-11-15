@@ -1,0 +1,35 @@
+{% extends 'crm/base.html' %}
+
+{% block title %}Login - Simple CRM{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h3>Login</h3>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="id_username" class="form-label">Username</label>
+                        {{ form.username }}
+                    </div>
+                    <div class="mb-3">
+                        <label for="id_password" class="form-label">Password</label>
+                        {{ form.password }}
+                    </div>
+                    {% if form.errors %}
+                        <div class="alert alert-danger">
+                            Invalid username or password.
+                        </div>
+                    {% endif %}
+                    <button type="submit" class="btn btn-primary">Login</button>
+                    <p class="mt-3 mb-0 text-muted small">Employee accounts are created by a Gera Gear CRM administrator. Please contact your administrator if you need access.</p>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

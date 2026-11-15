@@ -1,0 +1,30 @@
+{% extends 'crm/base.html' %}
+
+{% block title %}Create Employee Login - Gera Gear CRM{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-7 col-lg-6">
+        <div class="card">
+            <div class="card-header"><h3 class="mb-0">Create Employee Login</h3></div>
+            <div class="card-body">
+                <p class="text-muted">Create an account for a Gera Gear employee. New accounts can use the CRM but do not receive Django admin access.</p>
+                <form method="post">
+                    {% csrf_token %}
+                    {% for field in form %}
+                        <div class="mb-3">
+                            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.help_text %}<div class="form-text">{{ field.help_text|safe }}</div>{% endif %}
+                            {% for error in field.errors %}<div class="text-danger">{{ error }}</div>{% endfor %}
+                        </div>
+                    {% endfor %}
+                    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+                    <button type="submit" class="btn btn-primary">Create Employee Account</button>
+                    <a href="{% url 'contact_list' %}" class="btn btn-link">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
